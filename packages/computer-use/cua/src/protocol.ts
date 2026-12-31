@@ -8,6 +8,8 @@ const windowId = z.string().min(1)
 const pixelDimension = z.number().int().positive().max(2 ** 32 - 1)
 const point = z.number().nonnegative()
 const normalizedPoint = z.number().int().min(0).max(999)
+/** Line-unit wheel deltas; a single call may cover a full page. */
+const scrollLines = z.number().int().min(-100).max(100)
 const traversalLimit = z.number().min(1).multipleOf(1)
 const nativeTraversalLimits = z.object({
   maxElements: z.number().int().min(1).max(10000),
@@ -106,9 +108,9 @@ function requestSchema<I extends z.ZodRawShape>(input: I) {
     operation('sendKeyEvent', { ...app, ...input, windowId: windowId.optional(), key: z.string().min(1), direction: z.enum(['down', 'up']) }),
     z.object({ method: z.literal('scroll'), params: z.union([
       z.object({ ...absoluteCoordinate,
-        deltaLinesX: z.number().int().min(-10).max(10), deltaLinesY: z.number().int().min(-10).max(10) }).strict(),
+        deltaLinesX: scrollLines, deltaLinesY: scrollLines }).strict(),
       z.object({ ...normalizedCoordinate,
-        deltaLinesX: z.number().int().min(-10).max(10), deltaLinesY: z.number().int().min(-10).max(10) }).strict(),
+        deltaLinesX: scrollLines, deltaLinesY: scrollLines }).strict(),
     ]) }).strict(),
     z.object({ method: z.literal('drag'), params: z.union(dragTargets.map(target => target.extend(input))) }).strict(),
     operation('screenshot', window),

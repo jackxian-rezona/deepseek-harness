@@ -976,6 +976,19 @@ describe('input actions', () => {
     } })
   })
 
+  it('dispatches a single line scroll up to ±100 lines in one call', async () => {
+    const f = fixture()
+    const app = await f.api.getApp('Editor')
+    await app.getAccessibilityTree()
+    const window = await app.getWindow('23')
+    await window.getAccessibilityTree()
+    expect(await window.scroll({ x: 10, y: 20, deltaLinesX: 0, deltaLinesY: 100 })).toEqual(delivered)
+    expect(f.dispatch).toHaveBeenLastCalledWith({ method: 'scroll', params: {
+      appHandle: 'app-17', snapshotId: 'snapshot-2', windowId: '23', x: 10, y: 20, deltaLinesX: 0, deltaLinesY: 100,
+    } })
+    expect(await window.scroll({ x: 10, y: 20, deltaLinesX: -100, deltaLinesY: 100 })).toEqual(delivered)
+  })
+
   it('dispatches window-point gestures and reports delivery without claiming the action succeeded', async () => {
     const f = fixture()
     const app = await f.api.getApp('Editor')
@@ -1006,7 +1019,7 @@ describe('input actions', () => {
     ['negative coordinate', ({ window }) => window.click([-1, 0])],
     ['empty value element id', ({ window }) => window.setValue(element(''), 'value')],
     ['zero scroll', ({ window }) => window.scroll({ x: 0, y: 0, deltaLinesX: 0, deltaLinesY: 0 })],
-    ['oversized scroll', ({ window }) => window.scroll({ x: 0, y: 0, deltaLinesX: 11, deltaLinesY: 0 })],
+    ['oversized scroll', ({ window }) => window.scroll({ x: 0, y: 0, deltaLinesX: 101, deltaLinesY: 0 })],
     ['fractional scroll', ({ window }) => window.scroll({ x: 0, y: 0, deltaLinesX: 0.5, deltaLinesY: 0 })],
     ['negative drag point', ({ window }) => window.drag([0, 0], [-1, 3])],
     ['empty key', ({ app }) => app.pressKey('')],
