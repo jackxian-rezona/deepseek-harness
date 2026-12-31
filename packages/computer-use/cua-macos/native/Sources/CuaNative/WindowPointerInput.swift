@@ -239,9 +239,9 @@ final class WindowPointerInput {
     /// Refuses a scroll that cannot be sent, before anything is posted: its point and its line deltas.
     static func validateScroll(in route: WindowRoute, at point: WindowPoint, deltaLinesX: Int32, deltaLinesY: Int32) throws {
         try validate(point, in: route)
-        guard (-10...10).contains(deltaLinesX), (-10...10).contains(deltaLinesY),
+        guard (-100...100).contains(deltaLinesX), (-100...100).contains(deltaLinesY),
               deltaLinesX != 0 || deltaLinesY != 0 else {
-            throw NativeFailure(code: "INVALID_ARGUMENT", message: "Scroll requires nonzero line deltas within -10...10")
+            throw NativeFailure(code: "INVALID_ARGUMENT", message: "Scroll requires nonzero line deltas within -100...100")
         }
     }
 

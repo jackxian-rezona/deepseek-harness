@@ -295,6 +295,18 @@ it.each(['click', 'mouseMove', 'scroll', 'drag'])('validates 0–999 integer coo
   }
 })
 
+it('accepts line scroll deltas up to ±100 and rejects larger magnitudes', () => {
+  const params = { appHandle: 'app', windowId: '7', x: 1, y: 2, deltaLinesX: 0, deltaLinesY: 0 }
+  for (const delta of [-100, -10, 10, 100]) {
+    expect(Request.safeParse({ method: 'scroll', params: { ...params, deltaLinesX: delta } }).success).toBe(true)
+    expect(Request.safeParse({ method: 'scroll', params: { ...params, deltaLinesY: delta } }).success).toBe(true)
+  }
+  for (const delta of [-101, 101]) {
+    expect(Request.safeParse({ method: 'scroll', params: { ...params, deltaLinesX: delta } }).success).toBe(false)
+    expect(Request.safeParse({ method: 'scroll', params: { ...params, deltaLinesY: delta } }).success).toBe(false)
+  }
+})
+
 it.each([true, false])('requires the reported application-level accessibility capability: %s', (appLevelAccessibility) => {
   const capabilities = {
     platform: 'macos', permissions: { accessibility: true, screenRecording: false }, appLevelAccessibility,
